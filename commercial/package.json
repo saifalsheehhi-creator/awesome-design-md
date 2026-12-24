@@ -1,0 +1,1 @@
+{"name":"global-sport-designer-outlet-commercial","private":true,"version":"1.0.0","scripts":{"studio":"remotion studio","render":"remotion render Commercial out/commercial.mp4"},"dependencies":{"@remotion/cli":"^4.0.551","@types/react":"^19.3.4","react":"^19.3.1","react-dom":"^19.3.1","remotion":"^4.0.551","typescript":"^7.1.2"}}

@@ -1,0 +1,6 @@
+node_modules/
+out/
+public/plates/
+public/img/
+public/*.wav
+build/
