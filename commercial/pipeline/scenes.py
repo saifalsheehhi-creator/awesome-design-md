@@ -38,6 +38,13 @@ def mat(name,col,rough=.4,metal=0,coat=0,emit=None,es=0,sheen=0,spec=.5):
     b.inputs["Coat Weight"].default_value=coat;b.inputs["Coat Roughness"].default_value=.04;b.inputs["Sheen Weight"].default_value=sheen;b.inputs["Specular IOR Level"].default_value=spec
     if emit:b.inputs["Emission Color"].default_value=(*emit,1);b.inputs["Emission Strength"].default_value=es
     return m
+def faceonly(m,side):
+    # light the front face only: extruded sides stay dark so neighbouring letters separate
+    n=m.node_tree;N=n.nodes;lk=n.links.new;b=N["Principled BSDF"];tc=N.new("ShaderNodeTexCoord");sx=N.new("ShaderNodeSeparateXYZ");r=N.new("ShaderNodeMapRange");r.inputs[1].default_value=.75;r.inputs[2].default_value=.95
+    lk(tc.outputs["Normal"],sx.inputs[0]);lk(sx.outputs[2],r.inputs[0])
+    for k,c0 in(("Base Color",side),("Emission Color",(0,0,0))):
+        x=N.new("ShaderNodeMix");x.data_type='RGBA';x.inputs[6].default_value=(*c0,1);x.inputs[7].default_value=b.inputs[k].default_value[:];lk(r.outputs[0],x.inputs[0]);lk(x.outputs[2],b.inputs[k])
+    return m
 def P(m): return m.node_tree.nodes["Principled BSDF"].inputs
 def floor(col=(.006,.006,.007),rough=.12,wet=True,size=60):
     bpy.ops.mesh.primitive_plane_add(size=size);f=bpy.context.object;m=mat("floor",col,rough);f.data.materials.append(m)
@@ -151,7 +158,7 @@ def B():
 @shot("C")
 def Cc():
     S=init(look='STD');floor(rough=.1);C=cam(48)
-    m=mat("red",RED,.22,.55,1,RED2,.12);w=mat("wh",(.8,.8,.8),.3,0,.5,(1,1,1),0)
+    m=mat("red",RED,.22,.55,1,RED2,.12);w=faceonly(mat("wh",(.8,.8,.8),.3,0,.5,(1,1,1),0),(.02,.02,.022))
     sc=1/235.;org=(243,181);ps=[curve([p],sc,org,.045,.008,m) for p in L["gRed"]]
     tx=[curve([p],sc*1.0,(223.5,323),.018,.004,w) for p in L["gText"]]
     root=Vector((0,0,1.02))
@@ -196,7 +203,7 @@ def E():
 def F():
     S=init(look='STD');C=cam(38);W=[]
     for i,(s,hero) in enumerate(zip(["SKECHERS","ASICS","HOKA","ADIDAS"],[(.9,.9,.9),RED,(.9,.9,.9),RED])):
-        mh=mat("h"+s,hero,.2,.1,1,(1,1,1) if i%2==0 else RED2,0);md=mat("d"+s,(.012,.012,.013),.16,.6,1)
+        mh=faceonly(mat("h"+s,hero,.2,.1,1,(1,1,1) if i%2==0 else RED2,0),(.05,.05,.055) if i%2==0 else (.10,.002,.004));md=mat("d"+s,(.012,.012,.013),.16,.6,1)
         rows=[];g=None
         for r in range(*((-8,9) if i==0 else (-6,7))):
             if g is None:
@@ -266,14 +273,14 @@ def H():
 def I_():
     S=init(.80,(1,.99,.965),look='STD');fl,fm=floor((.86,.855,.84),.2,False,300);C=cam(50)
     my=mat("y",(.90,.80,.008),.18,.0,1);md=mat("d",CHAR,.3,.75,.6);mw=mat("w",(.9,.9,.9),.3,0,.4,(1,1,1),.35)
-    sc=1/430.;org=(601,482);oo=curve(L["dO"],sc,(735.1,483.87),.05,.006,my);dd=curve(L["dD"],sc,(402,482),.05,.006,md);pl=curve(L["dPill"],sc,(402,482),.052,.003,mw)
+    sc=1/430.;org=(601,482);oo=curve(L["dO"],sc,(735.1,483.87),.05,.006,my);dd=curve(L["dD"],sc,(402,482),.05,.006,md);pl=curve(L["dPill"],sc,(402,482),.057,.003,mw)
     x0,y0,x1,y1=L["dLabel"];lb=curve([f"M{x0} {y0}L{x1} {y0}L{x1} {y1}L{x0} {y1}Z"],sc,(601,871),.035,.006,md);tx=curve(L["dText"],sc,(601,871),.038,.001,mw)
     cz=1.0;k=area((-2.4,-2.2,3.4),(0,0,.8),1.6,1.6,75,(1,.97,.9));r=area((2.8,-.6,1.8),(0,0,.9),.3,2.8,70);sw=area((-3,-2.2,1.2),(0,0,1),.25,2.8,0)
     dx=(402-601)*sc;ox=(735.1-601)*sc
     def u(f):
         e=eo(0,30,f,2.6);im=max(0,f-30);k1=1-e
         R=277.5*sc;oo.rotation_euler=(math.pi/2,0,0);oo.rotation_euler=Euler((math.pi/2,-k1*5.2,-k1*1.0));oo.location=(ox+k1*3.0,.06+k1*-1.2,cz+0);dd.rotation_euler=(math.pi/2,0,k1*2.6);dd.location=(dx-k1*2.4,-.055-k1*.8,cz);pl.rotation_euler=dd.rotation_euler;pl.location=dd.location
-        a=eo(34,54,f,3);lb.rotation_euler=(math.pi/2-(1-a)*1.5,0,0);lb.location=(0,-.12,.10+0);tx.rotation_euler=lb.rotation_euler;tx.location=(0,-.128,.10);lb.hide_render=tx.hide_render=a<=0
+        a=eo(34,54,f,3);lb.rotation_euler=(math.pi/2-(1-a)*1.5,0,0);lb.location=(0,-.12,.143);tx.rotation_euler=lb.rotation_euler;tx.location=(0,-.128,.143);lb.hide_render=tx.hide_render=a<=0
         sw.data.energy=60*ss(40,60,f)*(1-ss(100,118,f));sw.location.x=lerp(-3.2,3.2,ss(42,116,f));aim(sw,(0,0,1))
         an=lerp(.5,-.0,eo(0,44,f,2.4))-.12*ss(44,120,f);d=lerp(4.2,5.7,eo(0,40,f,2.4))-.35*ss(40,120,f);C.location=(math.sin(an)*d,-math.cos(an)*d,.98);aim(C,(0,0,.86),-.12*k1)
     return S,u

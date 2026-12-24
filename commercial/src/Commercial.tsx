@@ -102,7 +102,7 @@ export const Commercial: React.FC = () => (
         <At y={205}><Line t="BUILT FOR" at={14} out={54} size={92} wght={450} wdth={[90, 125]} track={[0.04, 0.0]} /><Line t="EVERY MOVE." at={18} out={54} size={103} wdth={[62, 122]} /></At></Sequence>
     </Shot>
     <Shot a={10} b={15} n="C Global Sport reveal">
-      <Plate id="C" dur={150} bloom={0.7} /><Dust n={40} seed="c" color="#ff8a7a" /><Sequence from={60}><Flash color="#ff4030" o={0.8} d={4} /><Streak y={790} d={14} /><Dust n={80} seed="cb" burst={0} color="#ffb0a0" /></Sequence>
+      <Plate id="C" dur={150} bloom={0.5} /><Dust n={40} seed="c" color="#ff8a7a" /><Sequence from={60}><Flash color="#ff4030" o={0.8} d={4} /><Streak y={790} d={14} /><Dust n={80} seed="cb" burst={0} color="#ffb0a0" /></Sequence>
     </Shot>
     <Shot a={15} b={17.5} n="D storefront"><Storefront /></Shot>
     <Shot a={17.5} b={20} n="E last mile">
