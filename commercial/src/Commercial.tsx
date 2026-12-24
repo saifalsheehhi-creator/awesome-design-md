@@ -127,7 +127,7 @@ export const Commercial: React.FC = () => (
     </Shot>
     <Shot a={34} b={36} n="H silk">
       <Plate id="H" dur={60} bloom={0.25} filter="contrast(1.12)" />
-      <At y={760}><Line t="EXTRA" at={3} out={52} size={217} wght={300} wdth={[62, 125]} track={[0, -0.03]} /><Line t="ORDINARY" at={7} out={53} size={133} wght={860} wdth={[62, 122]} /><Line t="STYLE." at={12} out={54} size={223} wght={300} wdth={[62, 125]} track={[0, -0.03]} /></At>
+      <At y={790}><Line t="EXTRAORDINARY" at={3} out={52} size={108} wght={860} wdth={[62, 88]} track={[0.02, -0.01]} stagger={0.7} /><Line t="STYLE." at={11} out={54} size={223} wght={560} wdth={[62, 125]} track={[0, -0.035]} /></At>
       <Flash o={1} d={6} />
     </Shot>
     <Shot a={36} b={40} n="I Designer Outlet reveal">
