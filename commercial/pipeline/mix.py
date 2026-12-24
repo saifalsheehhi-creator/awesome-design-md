@@ -21,7 +21,7 @@ VG=float(sys.argv[2]) if len(sys.argv)>2 else .66
 m=m-.5*act*mid
 D=np.zeros(N);R=lambda y:20*np.log10(np.sqrt((y**2).mean())+1e-9)
 for a,b,t in C:
-    q=slice(int(t*SR),int((t+b-a)*SR));need=np.clip(6-(R(vo[q]*VG)-R(m[q]*.8)),2.5,9);D[int((t-.10)*SR):int((t+b-a+.05)*SR)]=need
+    q=slice(int(t*SR),int((t+b-a)*SR));T=9.5 if t>=52 else 8 if 22<=t<30 else 6;need=np.clip(T-(R(vo[q]*VG)-R(m[q]*.8)),2.5,12.5);D[int((t-.10)*SR):int((t+b-a+.05)*SR)]=need
 D=sosfiltfilt(butter(1,2.2,"lp",fs=SR,output="sos"),D).clip(0);m=m*10**(-D/20)[:,None]
 sf.write("vo_stem.wav",vo*VG,SR);sf.write("mus_stem.wav",m*.8,SR)
 x=m*.8+vo[:,None]*VG+wet*VG*.13
